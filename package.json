@@ -63,6 +63,11 @@
                     "description": "Whether the multiline comment highlighter should be active",
                     "default": true
                 },
+                "better-comments.continueStyle": {
+                    "type": "boolean",
+                    "description": "Whether a tag's style continues on the following lines of a block comment. Changes require a restart of VS Code to take effect",
+                    "default": false
+                },
                 "better-comments.highlightPlainText": {
                     "type": "boolean",
                     "description": "Whether the plaintext comment highlighter should be active",

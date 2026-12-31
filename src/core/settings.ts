@@ -5,6 +5,7 @@ import { property } from './unknown';
 // The better-comments settings, once checked
 export interface Settings extends LanguageSettings {
     tags: TagSetting[];
+    continueStyle: boolean;
 }
 
 /**
@@ -25,6 +26,7 @@ export function readSettings(raw: unknown): Settings {
         tags: list.map(readTag).filter(tag => tag !== undefined),
         multilineComments: Boolean(property(raw, 'multilineComments')),
         highlightPlainText: Boolean(property(raw, 'highlightPlainText')),
+        continueStyle: Boolean(property(raw, 'continueStyle')),
     };
 }
 

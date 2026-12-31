@@ -59,7 +59,7 @@ export class Parser {
     public FindComments(activeEditor: vscode.TextEditor): void {
         const text = activeEditor.document.getText();
 
-        for (const match of findTags(text, this.state, this.tags)) {
+        for (const match of findTags(text, this.state, this.tags, this.contributions.continueStyle)) {
             const startPos = activeEditor.document.positionAt(match.start);
             const endPos = activeEditor.document.positionAt(match.end);
 
