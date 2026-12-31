@@ -21,7 +21,7 @@ export type MatchTag = Pick<PreparedTag, 'tag' | 'escapedTag'>;
  * @param state The language state after applyLanguage
  * @param tags The configured tags, in configuration order
  */
-export function findTags(text: string, state: LanguageState, tags: MatchTag[]): TagMatch[] {
+export function findTags(text: string, state: LanguageState, tags: MatchTag[], continueStyle = false): TagMatch[] {
     const matches: TagMatch[] = [];
 
     // ? a switch makes the language unsupported until it finishes, so this also keeps scans off a half-switched state
@@ -39,12 +39,12 @@ export function findTags(text: string, state: LanguageState, tags: MatchTag[]): 
 
     if (findsBlockComments(state)) {
         const blockRegEx = new RegExp(buildBlockCommentExpression(state.blockCommentStart, state.blockCommentEnd), "gm");
-        findTaggedLines(text, blockRegEx, new RegExp(buildBlockLineExpression(escapedTags), "igm"), tagNames, matches);
+        findTaggedLines(text, blockRegEx, new RegExp(buildBlockLineExpression(escapedTags), "igm"), tagNames, matches, continueStyle ? /^[ \t]*/ : undefined);
     }
 
     if (findsJSDocComments(state)) {
         const jsDocRegEx = new RegExp(jsDocCommentExpression, "gm");
-        findTaggedLines(text, jsDocRegEx, new RegExp(buildJSDocLineExpression(escapedTags), "igm"), tagNames, matches);
+        findTaggedLines(text, jsDocRegEx, new RegExp(buildJSDocLineExpression(escapedTags), "igm"), tagNames, matches, continueStyle ? /^[ \t]*(\*[ \t]*)?/ : undefined);
     }
 
     return matches;
@@ -96,13 +96,14 @@ function findLineComments(text: string, expression: string, state: LanguageState
 }
 
 // Tagged lines inside the comments regEx finds: block comments, or JSDoc comments after the leading *
-function findTaggedLines(text: string, regEx: RegExp, commentRegEx: RegExp, tagNames: string[], matches: TagMatch[]): void {
+function findTaggedLines(text: string, regEx: RegExp, commentRegEx: RegExp, tagNames: string[], matches: TagMatch[], linePrefix?: RegExp): void {
     // Find the multiline comment block
     let match: RegExpExecArray | null;
     while ((match = regEx.exec(text)) !== null) {
         if (skipZeroLength(regEx, match)) continue;
 
         const commentBlock = match[0];
+        const firstOfBlock = matches.length;
 
         // Find the line
         let line: RegExpExecArray | null;
@@ -121,5 +122,40 @@ function findTaggedLines(text: string, regEx: RegExp, commentRegEx: RegExp, tagN
                 });
             }
         }
+
+        if (linePrefix) {
+            // match[4] is the closing delimiter, which is never styled
+            const body = commentBlock.slice(0, commentBlock.length - match[4].length);
+            continueTags(body, match.index, linePrefix, matches.slice(firstOfBlock), matches);
+        }
+    }
+}
+
+// Gives untagged lines the tag of the line above, until another tag, an empty line or the end of the comment
+function continueTags(body: string, offset: number, linePrefix: RegExp, tagged: TagMatch[], matches: TagMatch[]): void {
+    let current: number | undefined;
+    let lineStart = offset;
+
+    for (const line of body.split("\n")) {
+        const lineEnd = lineStart + line.length;
+        const found = tagged.find(m => m.start >= lineStart && m.start <= lineEnd);
+
+        if (found) {
+            current = found.tagIndex;
+        }
+        else {
+            const prefix = linePrefix.exec(line)?.[0].length ?? 0;
+            const content = line.slice(prefix).trimEnd();
+
+            if (content === "") {
+                current = undefined;
+            }
+            else if (current !== undefined) {
+                const start = lineStart + prefix;
+                matches.push({ tagIndex: current, start, end: start + content.length });
+            }
+        }
+
+        lineStart = lineEnd + 1;
     }
 }

@@ -23,6 +23,9 @@ This extension can be configured in User Settings or Workspace settings.
 This setting will control whether comments in a plain text file are styled using the annotation tags.
 When true, a tag (defaults: `! * ? // todo`) is detected in a plain text file if it's the first non-blank character on a line, since plain text has no comment delimiter.
 
+`"better-comments.continueStyle": false`  
+When true, the style of a tag in a block comment continues on the following lines, until another tag, an empty line or the end of the comment.
+
 `better-comments.tags`  
 The tags are the characters or sequences used to mark a comment for decoration.
 In a line comment, a tag must be the first non-blank text after the delimiter, as in `// ! alert` or `#   TODO: later`. In a block comment, it must start a line inside the block (after the leading `*` in a `/** … */` comment), not follow the opening `/*` on the same line.

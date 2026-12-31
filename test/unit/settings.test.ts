@@ -10,10 +10,12 @@ describe('readSettings', () => {
             tags: [{ tag: '!', color: '#FF2D00', strikethrough: false, underline: false, backgroundColor: 'transparent', bold: false, italic: false }],
             multilineComments: true,
             highlightPlainText: false,
+            continueStyle: false,
         }), {
             tags: [{ tag: '!', color: '#FF2D00', strikethrough: false, underline: false, backgroundColor: 'transparent', bold: false, italic: false }],
             multilineComments: true,
             highlightPlainText: false,
+            continueStyle: false,
         });
     });
 
